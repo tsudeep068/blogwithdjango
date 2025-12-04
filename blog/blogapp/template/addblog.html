@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Blog Post{% endblock %}
+
+{% block page_title %}Add Blog Post{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0 text-dark"><i class="fas fa-edit me-2"></i> Create a New Article</h5>
+            </div>
+            <div class="card-body">
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                        
+                        {{ field }}
+                        
+                        {# 🌟 Improvement: Add Image Preview Placeholder below the file input field #}
+                        {% if field.label == 'Image' or field.name == 'image' %}
+                            <div class="mt-2 text-center border p-2 rounded" style="max-width: 400px;">
+                                <img id="image-preview" src="#" alt="Image Preview" 
+                                     class="img-fluid rounded" 
+                                     style="max-height: 200px; display: none;">
+                                <p id="preview-text" class="text-muted small mb-0 mt-1">
+                                    No image selected
+                                </p>
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="form-text text-danger">
+                                {% for error in field.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <div class="form-text text-muted">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <hr>
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'manageblog' %}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Save Blog Post
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Adjustments for Django's rendering when not using Crispy Forms */
+    input, textarea, select {
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+    
+    /* Make Django's default rendering look like Bootstrap form-control */
+    .mb-3 select, 
+    .mb-3 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]),
+    .mb-3 textarea {
+        box-shadow: none;
+        height: auto;
+    }
+
+    .mb-3 input[type="file"] {
+        padding: 0.5rem 0.75rem; /* Ensure file input looks good */
+    }
+
+    /* Style for textarea specifically for rich text (if applicable) */
+    textarea {
+        min-height: 200px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Find the file input field. Assuming its name is 'image' based on context.
+        const fileInput = document.querySelector('input[type="file"]');
+        const preview = document.getElementById('image-preview');
+        const previewText = document.getElementById('preview-text');
+
+        if (fileInput) {
+            // Give the file input a unique ID for the JS to target
+            fileInput.setAttribute('id', 'blog-image-input');
+            
+            fileInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                
+                if (file) {
+                    // Create a FileReader to read the file contents
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        // When the file is loaded, set the image source
+                        preview.src = e.target.result;
+                        preview.style.display = 'block'; // Show the image
+                        previewText.style.display = 'none'; // Hide the "No image selected" text
+                    };
+                    
+                    // Read the file as a Data URL (base64 encoded string)
+                    reader.readAsDataURL(file);
+                } else {
+                    // Reset if no file is selected (e.g., user cancels selection)
+                    preview.src = '#';
+                    preview.style.display = 'none';
+                    previewText.style.display = 'block';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

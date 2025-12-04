@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 400px;">
+    <h3 class="mb-4 text-center">Admin Login</h3>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+    {% if form.errors %}
+        <p class="text-danger mt-2">Invalid username or password</p>
+    {% endif %}
+</div>
+{% endblock %}
